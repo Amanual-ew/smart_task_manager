@@ -20,6 +20,17 @@ export const metadata: Metadata = {
   title: 'TradeEthiopia Smart Task Manager',
   description:
     'Personal productivity platform with OTP authentication, categories, subtasks, date-based views, and automated email reminders.',
+  icons: {
+    icon: '/logoofTethiopia.png',
+    shortcut: '/logoofTethiopia.png',
+    apple: '/logoofTethiopia.png',
+  },
+  openGraph: {
+    title: 'TradeEthiopia Smart Task Manager',
+    description:
+      'Personal productivity platform with OTP authentication, categories, subtasks, date-based views, and automated email reminders.',
+    images: ['/logoofTethiopia.png'],
+  },
 };
 
 export default function RootLayout({

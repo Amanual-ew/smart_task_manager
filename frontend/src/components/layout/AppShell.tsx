@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -62,9 +63,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="border-b border-slate-200 px-5 py-4">
           <Link
             href="/dashboard"
-            className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            className="flex items-center gap-2 whitespace-nowrap shrink-0"
+            aria-label="TradeEthiopia Tasks dashboard"
           >
-            TradeEthiopia Tasks
+            <Image
+              src="/logoofTethiopia.png"
+              alt="TradeEthiopia"
+              width={36}
+              height={36}
+              className="h-9 w-9 object-contain"
+              priority
+            />
+            <span className="text-base font-bold tracking-tight text-slate-900">
+              TradeEthiopia Tasks
+            </span>
           </Link>
         </div>
 
