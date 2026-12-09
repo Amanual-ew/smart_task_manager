@@ -33,9 +33,19 @@ export function getMailerTransporter(): Transporter {
 }
 
 export async function verifyMailerConnection(): Promise<boolean> {
+  if (env.BREVO_API_KEY) {
+    console.log('Email transport ready via Brevo HTTPS API (port 443)');
+    return true;
+  }
+
+  if (env.RESEND_API_KEY) {
+    console.log('Email transport ready via Resend HTTPS API (port 443)');
+    return true;
+  }
+
   if (!isSmtpConfigured()) {
     console.warn(
-      'SMTP credentials are not configured. Emails will use local JSON transport until SMTP_* variables are set.'
+      'Email credentials are not configured. Emails will use local JSON transport until SMTP_* or BREVO_API_KEY is set.'
     );
     return false;
   }

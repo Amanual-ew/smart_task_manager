@@ -29,6 +29,8 @@ const envSchema = z.object({
     .transform((val) => val === 'true'),
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
+  BREVO_API_KEY: z.string().optional().default(''),
+  RESEND_API_KEY: z.string().optional().default(''),
   EMAIL_FROM: z
     .string()
     .min(1)

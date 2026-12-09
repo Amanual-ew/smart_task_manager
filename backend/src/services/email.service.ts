@@ -10,7 +10,71 @@ interface SendEmailOptions {
   html: string;
 }
 
+function parseSender(rawFrom: string): { name?: string; email: string } {
+  const match = rawFrom.match(/^\s*"?([^"<]+?)"?\s*<([^>]+)>\s*$/);
+  if (match) {
+    return { name: match[1].trim(), email: match[2].trim() };
+  }
+  return { email: rawFrom.trim() };
+}
+
+async function sendViaBrevoApi(options: SendEmailOptions): Promise<void> {
+  const sender = parseSender(env.EMAIL_FROM);
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'content-type': 'application/json',
+      'api-key': env.BREVO_API_KEY,
+    },
+    body: JSON.stringify({
+      sender: sender.name ? { name: sender.name, email: sender.email } : { email: sender.email },
+      to: [{ email: options.to }],
+      subject: options.subject,
+      textContent: options.text,
+      htmlContent: options.html,
+    }),
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(`Brevo API error (${response.status}): ${body}`);
+  }
+}
+
+async function sendViaResendApi(options: SendEmailOptions): Promise<void> {
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${env.RESEND_API_KEY}`,
+    },
+    body: JSON.stringify({
+      from: env.EMAIL_FROM,
+      to: [options.to],
+      subject: options.subject,
+      text: options.text,
+      html: options.html,
+    }),
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(`Resend API error (${response.status}): ${body}`);
+  }
+}
+
 async function sendEmail(options: SendEmailOptions): Promise<void> {
+  if (env.BREVO_API_KEY) {
+    await sendViaBrevoApi(options);
+    return;
+  }
+
+  if (env.RESEND_API_KEY) {
+    await sendViaResendApi(options);
+    return;
+  }
+
   const transporter = getMailerTransporter();
   const info = await transporter.sendMail({
     from: env.EMAIL_FROM,
