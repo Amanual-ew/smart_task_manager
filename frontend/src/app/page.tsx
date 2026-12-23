@@ -73,12 +73,7 @@ export default function HomePage() {
               Get started
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 whitespace-nowrap shrink-0"
-            >
-              Sign in with email OTP
-            </Link>
+            
           </div>
         </div>
 
