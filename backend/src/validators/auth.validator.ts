@@ -64,3 +64,7 @@ export const resetPasswordSchema = z
     message: 'Either otp or resetToken is required to reset your password',
     path: ['otp'],
   });
+
+export const googleLoginSchema = z.object({
+  credential: z.string().min(20, 'Google credential is required').max(5000),
+});

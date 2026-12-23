@@ -18,6 +18,7 @@ const envSchema = z.object({
     ? z.string().min(32, 'JWT_SECRET must be at least 32 characters in production')
     : z.string().min(16).optional(),
   JWT_EXPIRES_IN: z.string().default('7d'),
+  GOOGLE_CLIENT_ID: z.string().min(1, 'GOOGLE_CLIENT_ID is required').default(''),
   COOKIE_NAME: z.string().min(1).default('te_auth_token'),
   APP_TIMEZONE: z.string().min(1).default('Africa/Addis_Ababa'),
   SMTP_HOST: z.string().optional().default(''),

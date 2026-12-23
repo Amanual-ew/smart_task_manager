@@ -6,6 +6,12 @@ import { sendSuccess } from '../utils/apiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { getAuthCookieOptions, getClearAuthCookieOptions } from '../utils/jwt';
 
+export const googleLogin = asyncHandler(async (req: Request, res: Response) => {
+  const { user, token } = await authService.loginWithGoogle(req.body.credential);
+  res.cookie(env.COOKIE_NAME, token, getAuthCookieOptions());
+  sendSuccess(res, 200, 'Signed in with Google successfully.', { user });
+});
+
 export const register = asyncHandler(async (req: Request, res: Response) => {
   const user = await authService.registerUser(req.body);
   sendSuccess(res, 201, 'Registration successful. You may now log in.', { user });

@@ -4,7 +4,8 @@ export interface IUser extends Document {
   _id: mongoose.Types.ObjectId;
   name: string;
   email: string;
-  passwordHash: string;
+  passwordHash?: string;
+  googleId?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -26,11 +27,9 @@ const userSchema = new Schema<IUser>(
       trim: true,
       maxlength: [255, 'Email cannot exceed 255 characters'],
     },
-    passwordHash: {
-      type: String,
-      required: true,
-      select: false,
-    },
+    // Optional so Google-only accounts do not need a local password.
+    passwordHash: { type: String, select: false },
+    googleId: { type: String, sparse: true, unique: true },
   },
   {
     timestamps: true,
@@ -41,6 +40,7 @@ const userSchema = new Schema<IUser>(
         delete obj._id;
         delete obj.__v;
         delete obj.passwordHash;
+        delete obj.googleId;
         return obj;
       },
     },

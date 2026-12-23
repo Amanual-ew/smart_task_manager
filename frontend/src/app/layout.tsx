@@ -19,7 +19,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'TradeEthiopia Smart Task Manager',
   description:
-    'Personal productivity platform with OTP authentication, categories, subtasks, date-based views, and automated email reminders.',
+    'Personal productivity platform with secure Google Sign-In, categories, subtasks, date-based views, and automated reminders.',
   icons: {
     icon: '/logoofTethiopia.png',
     shortcut: '/logoofTethiopia.png',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'TradeEthiopia Smart Task Manager',
     description:
-      'Personal productivity platform with OTP authentication, categories, subtasks, date-based views, and automated email reminders.',
+      'Personal productivity platform with secure Google Sign-In, categories, subtasks, date-based views, and automated reminders.',
     images: ['/logoofTethiopia.png'],
   },
 };

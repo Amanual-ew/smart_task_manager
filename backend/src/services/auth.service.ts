@@ -1,4 +1,6 @@
 import bcrypt from 'bcryptjs';
+import { OAuth2Client } from 'google-auth-library';
+import { env } from '../config/env';
 import { User } from '../models/user.model';
 import { ApiError } from '../utils/apiError';
 import { signAuthToken } from '../utils/jwt';
@@ -11,6 +13,7 @@ import {
 } from './otp.service';
 
 const BCRYPT_SALT_ROUNDS = 12;
+const googleClient = new OAuth2Client(env.GOOGLE_CLIENT_ID);
 
 export interface SafeUserDto {
   id: string;
@@ -75,6 +78,10 @@ export async function loginWithPassword(input: {
     throw ApiError.unauthorized('Invalid email or password.');
   }
 
+  if (!user.passwordHash) {
+    throw ApiError.unauthorized('This account uses Google Sign-In. Continue with Google.');
+  }
+
   const passwordValid = await bcrypt.compare(input.password, user.passwordHash);
   if (!passwordValid) {
     throw ApiError.unauthorized('Invalid email or password.');
@@ -87,6 +94,51 @@ export async function loginWithPassword(input: {
     email: user.email,
     ...otpMeta,
   };
+}
+
+
+export async function loginWithGoogle(credential: string): Promise<{ user: SafeUserDto; token: string }> {
+  if (!env.GOOGLE_CLIENT_ID) {
+    throw ApiError.internal('Google Sign-In is not configured on the server.');
+  }
+
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: env.GOOGLE_CLIENT_ID,
+    });
+    payload = ticket.getPayload();
+  } catch {
+    throw ApiError.unauthorized('Google authentication could not be verified. Please try again.');
+  }
+
+  if (!payload?.sub || !payload.email || payload.email_verified !== true) {
+    throw ApiError.unauthorized('Google did not provide a verified email address.');
+  }
+
+  const normalizedEmail = payload.email.toLowerCase().trim();
+  let user = await User.findOne({ $or: [{ googleId: payload.sub }, { email: normalizedEmail }] });
+
+  if (!user) {
+    user = await User.create({
+      name: (payload.name || normalizedEmail.split('@')[0]).slice(0, 80),
+      email: normalizedEmail,
+      googleId: payload.sub,
+    });
+  } else if (!user.googleId) {
+    // Google has verified ownership of this email, so safely link the existing account.
+    user.googleId = payload.sub;
+    await user.save();
+  }
+
+  const token = signAuthToken({
+    sub: String(user._id),
+    email: user.email,
+    name: user.name,
+  });
+
+  return { user: toSafeUser(user), token };
 }
 
 export async function verifyOtpAndIssueSession(input: {
